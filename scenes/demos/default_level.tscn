@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/demos/default_level.gd" id="1"]
+[ext_resource type="PackedScene" path="res://mechanics/character/walker.tscn" id="2"]
+
+[ext_resource type="Script" path="res://mechanics/subtitles/subtitles.gd" id="caption"]
+[ext_resource type="Script" path="res://integrations/full_body_lab.gd" id="driver"]
+[ext_resource type="PackedScene" path="res://mechanics/character/full_body/performer.scn" id="3"]
+
+[ext_resource type="Script" path="res://scenes/demos/traversal_course.gd" id="course"]
+
+[sub_resource type="ProceduralSkyMaterial" id="hemi"]
+sky_top_color = Color(0.94, 0.96, 1, 1)
+sky_horizon_color = Color(0.77, 0.8, 0.94, 1)
+sky_curve = 0.42
+ground_bottom_color = Color(0.32, 0.3, 0.42, 1)
+ground_horizon_color = Color(0.54, 0.51, 0.67, 1)
+
+[sub_resource type="Sky" id="studio_sky"]
+sky_material = SubResource("hemi")
+
+[sub_resource type="Environment" id="studio"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.4, 0.37, 0.53, 1)
+sky = SubResource("studio_sky")
+ambient_light_source = 3
+ambient_light_energy = 0.43
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 0.54
+tonemap_white = 5.0
+ssao_enabled = true
+ssao_radius = 0.64
+ssao_intensity = 2.8
+ssao_detail = 0.75
+ssao_light_affect = 0.24
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.4, 0.37, 0.53, 1)
+fog_light_energy = 1.0
+fog_sky_affect = 0.0
+fog_density = 1.0
+fog_depth_begin = 10.0
+fog_depth_end = 122.0
+fog_depth_curve = 0.58
+
+[sub_resource type="Shader" id="grid"]
+code = "shader_type spatial;
+void fragment() {
+
+	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 cell = world.xz * 4.0;
+	vec2 line = abs(fract(cell - 0.5) - 0.5) / max(fwidth(cell), vec2(0.001));
+	float fade = 1.0 - smoothstep(2.5, 6.0, distance(world, CAMERA_POSITION_WORLD));
+	float grid = 1.0 - smoothstep(0.0, 1.0, min(line.x, line.y));
+	float ring = 1.0 - smoothstep(0.002, 0.005, abs(length(world.xz)-0.78));
+	ALBEDO = vec3(0.028,0.043,0.063) + vec3(0.042)*grid*fade + vec3(0.30,0.09,0.015)*ring;
+	ROUGHNESS = 0.89;
+}"
+
+[sub_resource type="ShaderMaterial" id="mat"]
+shader = SubResource("grid")
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(400,400)
+material = SubResource("mat")
+
+[sub_resource type="WorldBoundaryShape3D" id="ground"]
+
+[node name="DefaultLevel" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("studio")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-30, 50, 0)
+light_energy = 0.9
+sky_mode = 1
+shadow_enabled = true
+shadow_bias = 0.065
+shadow_normal_bias = 1.7
+shadow_blur = 1.6
+directional_shadow_split_1 = 0.085
+directional_shadow_split_2 = 0.24
+directional_shadow_split_3 = 0.52
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 76.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Ground" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("ground")
+
+[node name="Grid" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("plane")
+
+[node name="Walker" parent="." instance=ExtResource("2")]
+position = Vector3(0,0.01,0)
+
+[node name="Caption" type="CanvasLayer" parent="."]
+script = ExtResource("caption")
+
+[node name="FullBody" type="Node" parent="."]
+script = ExtResource("driver")
+skin = ExtResource("3")
+bank_path = "res://mechanics/character/full_body/neutral.res"
+lean_profile_path = "res://mechanics/character/full_body/running_lean.res"
+traversal_path = "res://mechanics/character/full_body/traversal.res"
+
+[node name="Course" type="Node3D" parent="."]
+script = ExtResource("course")

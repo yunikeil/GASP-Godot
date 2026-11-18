@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://mechanics/equipment/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/demos/kestrel.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"carbine"
+model = ExtResource("2")
+mount = &"Back"
+via = Vector3(0.31, 0.09, -0.035)
+low = Vector3(-0.047, -0.162, -0.208)
+raised = Vector3(-0.085, -0.055, -0.216)
+carry_mass = 3.4
+carry_size = Vector3(0.065, 0.135, 0.79)
+swing_limit = 28
+swing_lift = 13
+swing_frequency = 1.45
+swing_damping = 0.5

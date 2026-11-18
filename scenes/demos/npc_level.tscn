@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/demos/default_level.tscn" id="1"]
+
+[node name="NPCLevel" instance=ExtResource("1")]
+npc_level = true

@@ -1,0 +1,196 @@
+full_body_check exit 0 errors 0
+gasp_air_look_check exit 0 errors 0
+gasp_camera_presets_check exit 0 errors 0
+gasp_camera_run_check exit 0 errors 0
+gasp_chained_turns_check exit 0 errors 0
+gasp_directions_check exit 0 errors 0
+gasp_equipment_check exit 0 errors 0
+gasp_foley_check exit 0 errors 0
+gasp_jump_turn_check exit 0 errors 0
+gasp_landscape_check exit 0 errors 0
+gasp_library_check exit 0 errors 0
+gasp_motor_parity_check exit 0 errors 0
+gasp_mover_check exit 0 errors 0
+gasp_npc_check exit 0 errors 0
+gasp_play_rate_check exit 0 errors 0
+gasp_reference_check exit 0 errors 0
+gasp_reversal_check exit 0 errors 0
+gasp_slide_check exit 0 errors 0
+gasp_station_check exit 0 errors 0
+gasp_stride_check exit 0 errors 0
+gasp_transit_check exit 0 errors 0
+gasp_traversal_check exit 0 errors 0
+gasp_visuals_check exit 0 errors 0
+
+--- full_body_check.log ---
+["Stand_Idle_Loop", "Walk_Start_F_Rfoot", "Transition_Walk_to_Sprint_Rfoot", "Transition_Run_to_Walk_Lfoot", "Transition_Run_to_Sprint_Lfoot", "Sprint_Turn_L_090_Lfoot", "Sprint_Turn_R_180_Lfoot", "Sprint_Stop_F_Lfoot", "Stand_Turn_135_L", "Transition_Stand_to_Crouch", "Transition_Crouch_to_Stand", "Jump_F_Start_Stand_Lfoot", "Jump_F_Land_Stand_Light_Lfoot", "Sprint_Start_F_Rfoot", "Jump_F_Start_Sprint_Rfoot", "Jump_F_Land_Sprint_Light_Lfoot", "Sprint_Loop_F", "Slide_FootOut_Into_Lfoot", "Slide_FootOut_Loop", "Slide_FootOut_Out_Moving_Crouch", "Crouch_Loop_F"]
+Full body 93334 samples, peak yaw step 0.15751147502624 passed true mouse unchanged true
+
+--- gasp_air_look_check.log ---
+Air look, heading delta chest/head (deg) 31.4582974490426 / 89.9320557826149, peak step 3.71993275785321, flight deviation 0.0
+Air look, heading delta chest/head (deg) 34.6961315496142 / 98.9809089611012, peak step 7.23797195403002, flight deviation 0.0
+Air look, heading delta chest/head (deg) 36.2932005322924 / 89.9321787260199, peak step 3.72000105974491, flight deviation 0.0
+Air look, heading delta chest/head (deg) 39.5951837695488 / 98.9808953007229, peak step 7.23800610497587, flight deviation 0.0
+
+--- gasp_camera_presets_check.log ---
+GASP camera presets checked: nine rig offsets, lens, crouch, shoulder, collision, inspection and preset wraparound
+
+--- gasp_camera_run_check.log ---
+Orbit armed/mirror [false, false] max position, speed, yaw errors 0.00013162087998 0.00000812024427 0.00000858237955 turn family differences 38
+Orbit armed/mirror [true, true] max position, speed, yaw errors 0.00013173138723 0.00000796831864 0.00000858237955 turn family differences 30
+Orbit armed/mirror [true, false] max position, speed, yaw errors 0.00013162087998 0.00000812024427 0.00000858237955 turn family differences 38
+
+--- gasp_chained_turns_check.log ---
+Chained pivots, corner false, count 96, exits 90, backwards mean/max (m) 0.01829155185605 / 0.08988478175704, worst exit angle (deg) 72.7574221712128
+Chained pivots, corner true, count 96, exits 90, backwards mean/max (m) 0.01699284989764 / 0.06069953079865, worst exit angle (deg) 60.3440246377673
+
+--- gasp_directions_check.log ---
+0 Run_Start_F_Lfoot / Run_Start_F_Rfoot   Run_Stop_F_Lfoot / Run_Stop_F_Rfoot delta 0.0
+1 Run_Start_FR_Rfoot / Run_Start_FR_Rfoot   Run_Stop_FR_Lfoot / Run_Stop_FR_Lfoot delta 0.00000552254551
+2 Run_Start_RR_Lfoot / Run_Start_RL_Rfoot   Run_Stop_RR_Rfoot / Run_Stop_RL_Rfoot delta 0.0000001529898
+3 Run_Start_BR_Lfoot / Run_Start_BR_Rfoot   Run_Stop_BR_Rfoot / Run_Stop_BR_Rfoot delta 0.00000035023021
+4 Run_Start_B_Lfoot / Run_Start_B_Lfoot   Run_Stop_B_Lfoot / Run_Stop_B_Lfoot delta 0.00000026226826
+5 Run_Start_BL_Rfoot / Run_Start_BL_Rfoot   Run_Stop_BL_Rfoot / Run_Stop_BL_Rfoot delta 0.00000035023021
+6 Run_Start_LL_Lfoot / Run_Start_LL_Lfoot   Run_Stop_LL_Rfoot / Run_Stop_LL_Rfoot delta 0.00000004173708
+7 Run_Start_FL_Rfoot / Run_Start_FL_Lfoot   Run_Stop_FL_Lfoot / Run_Stop_FL_Rfoot delta 0.00000508710673
+8 Walk_Start_F_Rfoot / Walk_Start_F_Lfoot   Walk_Stop_F_Rfoot / Walk_Stop_F_Rfoot delta 0.0
+9 Walk_Start_FR_Lfoot / Walk_Start_FR_Rfoot   Walk_Stop_FR_Rfoot / Walk_Stop_FR_Rfoot delta 0.00000500372789
+10 Walk_Start_RL_Rfoot / Walk_Start_RL_Lfoot   Walk_Stop_RL_Lfoot / Walk_Stop_RL_Lfoot delta 0.00000009200194
+11 Walk_Start_BR_Lfoot / Walk_Start_BR_Lfoot   Walk_Stop_BR_Rfoot / Walk_Stop_BR_Lfoot delta 0.00000034370248
+12 Walk_Start_B_Rfoot / Walk_Start_B_Rfoot   Walk_Stop_B_Lfoot / Walk_Stop_B_Lfoot delta 0.00000013113416
+13 Walk_Start_BL_Lfoot / Walk_Start_BL_Lfoot   Walk_Stop_BL_Rfoot / Walk_Stop_BL_Rfoot delta 0.00000027276062
+14 Walk_Start_LL_Lfoot / Walk_Start_LL_Lfoot   Walk_Stop_LL_Rfoot / Walk_Stop_LL_Rfoot delta 0.0000000522922
+15 Walk_Start_FL_Rfoot / Walk_Start_FL_Lfoot   Walk_Stop_FL_Rfoot / Walk_Stop_FL_Lfoot delta 0.00000488193928
+16 Crouch_Start_F_Rfoot / Crouch_Start_F_Rfoot   Crouch_Stop_F_Rfoot / Crouch_Stop_F_Rfoot delta 0.0
+17 Run_Start_FR_Rfoot / Run_Start_FR_Rfoot   Run_Stop_FR_Lfoot / Run_Stop_FR_Lfoot delta 0.00000552254551
+18 Crouch_Start_RL_Lfoot / Crouch_Start_RL_Lfoot   Crouch_Stop_RL_Lfoot / Crouch_Stop_RL_Lfoot delta 0.00000008742274
+19 Run_Start_BR_Lfoot / Run_Start_BR_Rfoot   Run_Stop_BR_Rfoot / Run_Stop_BR_Rfoot delta 0.00000035023021
+20 Crouch_Start_B_Rfoot / Crouch_Start_B_Rfoot   Crouch_Stop_B_Rfoot / Crouch_Stop_B_Rfoot delta 0.00000016442694
+21 Run_Start_BL_Rfoot / Run_Start_BL_Rfoot   Run_Stop_BL_Rfoot / Run_Stop_BL_Rfoot delta 0.00000035023021
+22 Crouch_Start_LR_Rfoot / Crouch_Start_LR_Rfoot   Crouch_Stop_LR_Rfoot / Crouch_Stop_LR_Rfoot delta 0.00000002384976
+23 Run_Start_FL_Rfoot / Run_Start_FL_Lfoot   Run_Stop_FL_Lfoot / Run_Stop_FL_Rfoot delta 0.00000508710673
+UE 5.7 24 trials, peak error 0.00000552254551 m/s, exact start 14, stop 18
+
+--- gasp_equipment_check.log ---
+Rifle peak wrist bend R/L (27.91931, 30.9428) minimum elbow angle 67.8898468780682 stock clearance 0.06911893934011
+Stock radial error (mm) 0.18233162164688 support error (mm) 0.02425889397273
+Grip error (m) 0.0000516576838 bore error (deg) 0.00014240000183 shots 1 passed true
+
+--- gasp_foley_check.log ---
+GASP Foley event counts: { &"walk": 5, &"run": 7, &"slideLong": 1, &"scuff": 1, &"jump": 1, &"land": 1 }
+
+--- gasp_jump_turn_check.log ---
+Stand, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00333466473967 | supported ticks 22 | backwards (m) 0.1331701229016
+Stand, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00333466473967 | supported ticks 22 | backwards (m) 0.1331701229016
+Stand, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00336921820417 | supported ticks 24 | backwards (m) 0.13287382821242
+Walk, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0153716634959 | supported ticks 14 | backwards (m) 0.01321712213879
+Walk, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0153716634959 | supported ticks 14 | backwards (m) 0.01321712213879
+Walk, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.03285844624043 | supported ticks 22 | backwards (m) 0.04886667318642
+Sprint, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01584482565522 | supported ticks 28 | backwards (m) 0.0040943092977
+Sprint, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01584482565522 | supported ticks 28 | backwards (m) 0.0040943092977
+Sprint, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0412424467504 | supported ticks 27 | backwards (m) 0.0
+Sprint, input at 88, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.09072875231504 | supported ticks 13 | backwards (m) 0.08779746194681
+Stand, input at 67, turn -90 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.02632008306682 | supported ticks 29 | backwards (m) 0.0
+Stand, input at 57, turn 90 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01314130052924 | supported ticks 28 | backwards (m) 0.00000000009714
+
+--- gasp_landscape_check.log ---
+Landscape vertices 62001, contacts 271, max error (m) 0.00000274181366, summit (59.5, 6.078, 0.25), player (59.5, 6.068016, 0.25)
+
+--- gasp_library_check.log ---
+Decoded library { "library": 491, "neutral": 813, "traversal": 44, "interactions": 26 }
+
+--- gasp_motor_parity_check.log ---
+UE 5.7 planar route maximum errors (m/s, m): 0.00000656728207, 0.00008592633094
+GASP motor parity passed
+
+--- gasp_mover_check.log ---
+UE Mover straight route: 611 ticks; position max / RMS (m): 0.18911801883548 / 0.12479019869808
+GASP Mover checks passed
+
+--- gasp_npc_check.log ---
+approach bench_into_F_Lfoot
+seated 2 at (0.35, -0.0, -12.1)
+occupied 6
+
+--- gasp_play_rate_check.log ---
+GASP trajectory play rate passed true
+
+--- gasp_reference_check.log ---
+Reversal following a corner, mean joint errors (m) (0.07507, 0.058466, 0.027816, 0.031298)
+Corner and reorienting start, mean joint errors (m) (0.091273, 0.070566, 0.026139, 0.039183) / (0.058914, 0.062215, 0.014282, 0.026339) left lean 0.68066173791885
+Average in-air error (m) left ball, right ball, pelvis, head (0.010681, 0.024196, 0.0052, 0.005377)
+Mean 3D error (m) left ball, right ball, pelvis, head (0.070753, 0.053742, 0.017747, 0.020711)
+CMC max error (m) (0.000018, 0.000602, 0.000437) max speed delta 0.00000656728207 yaw 0.00002046028641
+ball_l ramp gap 0.02871859073639
+ball_r ramp gap 0.02835339307785
+
+--- gasp_reversal_check.log ---
+Pivot release sprint false peak correction change/low toe travel (m) 0.09483908116817 / 0.14884231984615
+Pivot release sprint true peak correction change/low toe travel (m) 0.09103439003229 / 0.14834704995155
+GASP reversal sprint, 82 ticks, (0.0, -1.0) yaw at inversion/exit error 38.8183204890721/44.4026431527135 backwards travel (m) 0.03301930149824
+GASP reversal sprint, 88 ticks, (0.0, -1.0) yaw at inversion/exit error 73.4597651582943/1.75017642410394 backwards travel (m) 0.00088981487491
+GASP reversal sprint, 93 ticks, (0.0, -1.0) yaw at inversion/exit error 93.4604588268349/2.90334436899046 backwards travel (m) 0.0
+GASP reversal sprint, 98 ticks, (0.0, -1.0) yaw at inversion/exit error 116.63946968724/2.54348902237917 backwards travel (m) 0.0
+GASP reversal sprint, 104 ticks, (0.0, -1.0) yaw at inversion/exit error 15.0423515205648/55.1252922439194 backwards travel (m) 0.06677137153538
+GASP reversal sprint, 111 ticks, (0.0, -1.0) yaw at inversion/exit error 38.8183204890721/44.4026431527135 backwards travel (m) 0.03301930149824
+GASP reversal sprint, 93 ticks, (1.0, 0.0) yaw at inversion/exit error 24.1730778616817/46.5628714777431 backwards travel (m) 0.04392742220351
+GASP reversal sprint, 93 ticks, (0.0, 1.0) yaw at inversion/exit error 101.547947439856/2.88727784307189 backwards travel (m) 0.0
+GASP reversal run, 93 ticks, (0.0, -1.0) yaw at inversion/exit error 39.6182669460347/35.1599116395418 backwards travel (m) 0.01774429612889
+GASP reversal sprint, 93 ticks, (0.0, -1.0) yaw at inversion/exit error 54.9739896401713/13.9505469740824 backwards travel (m) 0.0093856898351
+
+--- gasp_slide_check.log ---
+GASP slide run, 95 ticks Slide_FootOut_Into_Lfoot peak pelvis/low ball step (m) 0.05146431922913/0.04357820376754 minimum recovery boot gap (m) 0.1426213234663
+GASP slide run, 105 ticks Slide_FootOut_Into_Rfoot peak pelvis/low ball step (m) 0.05075722932816/0.03736585378647 minimum recovery boot gap (m) 0.14260610938072
+GASP slide run, 115 ticks Slide_FootOut_Into_Rfoot peak pelvis/low ball step (m) 0.05075722932816/0.04357736185193 minimum recovery boot gap (m) 0.14260806143284
+GASP slide sprint, 90 ticks Slide_FootOut_Into_Rfoot peak pelvis/low ball step (m) 0.05075722932816/0.04457977414131 minimum recovery boot gap (m) 0.14259424805641
+GASP slide sprint, 100 ticks Slide_FootOut_Into_Rfoot peak pelvis/low ball step (m) 0.05075722932816/0.11168150603771 minimum recovery boot gap (m) 0.14252784848213
+GASP slide sprint, 105 ticks Slide_FootOut_Into_Lfoot peak pelvis/low ball step (m) 0.0505428314209/0.05698942765594 minimum recovery boot gap (m) 0.14260184764862
+GASP slide sprint, 115 ticks Slide_FootOut_Into_Lfoot peak pelvis/low ball step (m) 0.05482065677643/0.07073979824781 minimum recovery boot gap (m) 0.14250561594963
+
+--- gasp_station_check.log ---
+Checked startup, guide, Mover/CMC, single player skeleton and all scene shortcuts
+
+--- gasp_stride_check.log ---
+wall actual/animated travel (m) 0.0 / 0.0
+glance actual/animated travel (m) 0.57271766662598 / 0.5727171767503
+crouch actual/animated travel (m) 0.5492057800293 / 0.54920582845807
+circle actual/animated travel (m) 0.96428837813437 / 0.96430491283536
+circle_right actual/animated travel (m) 0.96428837813437 / 0.96430451795459
+[135.0, 10] recovery heading error (deg) 1.29014747832122 path 2.56990153652416
+[-135.0, 10] recovery heading error (deg) 1.11562015218241 path 2.56990153652416
+[180.0, 24] recovery heading error (deg) 0.2587954994706 path 1.36332679086786
+[-180.0, 24] recovery heading error (deg) 0.97642630800268 path 1.36332592911046
+[180.0, 30] recovery heading error (deg) 0.20077223448035 path 1.59335753185517
+[-180.0, 30] recovery heading error (deg) 1.84012429562861 path 1.59335641602853
+
+--- gasp_transit_check.log ---
+Hurdle_1_0_stand_F_V2_Rfoot ticks 85 UE 85 release 0.0
+Mantle_1_0_stand_F_Rfoot ticks 114 UE 113 release 0.0
+Climb_Start_2_5_stand_F_Lfoot ticks 140 UE 142 release 0.0
+Hurdle_1_0_stand_F_V2_Rfoot ticks 52 UE 51 release 0.81436157226563
+Mantle_1_0_stand_F_Rfoot ticks 88 UE 87 release 0.09086608886719
+Climb_Start_2_5_stand_F_Lfoot ticks 104 UE 103 release 0.96668243408203
+Catch mode 0 tick 87 pulses 1
+Catch mode 1 tick -1 pulses 1
+Catch mode 2 tick 88 pulses 2
+Fall loop ticks 102 heavy impact true
+
+--- gasp_traversal_check.log ---
+Hurdle 0 Hurdle_1_0_stand_F_V2_Rfoot exit (-24.0, -0.008778, -33.29976) step 0.13 root 0.13 wrist 0.09 peak 1.0
+Mantle 0 Mantle_1_0_stand_F_Lfoot exit (-22.0, 0.990161, -32.5) step 0.1 root 0.1 wrist 0.04 peak 1.00000500679016
+Climb 0 Climb_Start_2_5_stand_F_Lfoot exit (-16.0, 2.490156, -32.5) step 0.14 root 0.14 wrist 0.04 peak 2.5
+Vault 0 Vault_1_0_stand_F_Lfoot exit (-16.0, 3.199057, -48.56489) step 0.12 root 0.12 wrist 0.04 peak 3.52067065238953
+Vault 1 Vault_1_0_walk_F_Rfoot exit (-16.0, 3.271458, -48.7689) step 0.12 root 0.12 wrist 0.03 peak 3.50323486328125
+Hurdle 1 Hurdle_1_0_walk_F_V2_Lfoot exit (-24.0, -0.009123, -33.31632) step 0.1 root 0.1 wrist 0.02 peak 1.0
+Climb 1 Climb_Start_2_5_walk_F_Lfoot exit (-16.0, 2.490156, -32.32016) step 0.08 root 0.08 wrist 0.08 peak 2.5
+Hurdle 2 Hurdle_1_0_run_F_V2_Rfoot exit (-24.0, -0.009086, -34.00253) step 0.18 root 0.18 wrist 0.06 peak 1.0
+Mantle 2 Mantle_1_0_run_F_Rfoot exit (-22.0, 0.990156, -32.48255) step 0.16 root 0.16 wrist 0.09 peak 1.0
+Climb 2 Climb_Start_2_5_run_F_Lfoot exit (-16.0, 2.49042, -32.1089) step 0.09 root 0.09 wrist 0.06 peak 2.50379204750061
+Mantle 1 Mantle_1_0_walk_F_Lfoot exit (-22.0, 0.990156, -32.92281) step 0.12 root 0.12 wrist 0.03 peak 1.0
+Hurdle 2 Hurdle_1_0_run_F_Lfoot exit (-8.0, -0.009121, -33.94729) step 0.17 root 0.17 wrist 0.11 peak 1.0
+Catch 3 Catch_Mantle_med_stand exit (7.0, 4.990156, -40.64647) step 0.14 root 0.14 wrist 0.05 peak 5.0
+Catch 3 Catch_Hurdle_high_stand exit (9.0, 4.991227, -41.18889) step 0.21 root 0.21 wrist 0.06 peak 6.00049114227295
+Checked 15 pads, blocked clearance and reset. Passed true
+
+--- gasp_visuals_check.log ---
+Checked three skins, named binds, weapon mounts and locomotion

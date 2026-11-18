@@ -1,0 +1,47 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Local archives, portable builds and tool caches
+/.backups/
+/dist/
+__pycache__/
+*.pyc
+*.blend[0-9]*
+.env
+.env.*
+!.env.example
+export_credentials.cfg
+
+# Locally generated data from Game Animation Sample
+*.res
+*.scn
+/assets/audio/gasp_scuffs.json
+/dev/tools/parkour_height.json
+/dev/tools/layout.json
+/mechanics/character/full_body/library.json
+/mechanics/character/full_body/traversal_cmc.json
+/scenes/demos/course_layout.json
+/scenes/demos/npc_level.json
+
+# Intermediate Unreal, import and capture files
+*.uasset
+*.umap
+*.fbx
+*.wav
+*.pose
+*.t3d
+*.bundle
+*.zip
+*.mp4
+*.log
+*.tmp
+*.bak
+*.pfx
+*.pem
+*.key
+/.venv/
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

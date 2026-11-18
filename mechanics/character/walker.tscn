@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mechanics/character/walker.gd" id="1"]
+[ext_resource type="Script" path="res://mechanics/character/traveller.gd" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+resource_local_to_scene = true
+height = 1.8
+radius = 0.32
+
+[node name="Walker" type="CharacterBody3D"]
+script = ExtResource("1")
+floor_snap_length = 0.25
+
+[node name="Body" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.91, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Traveller" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Model" type="Node3D" parent="Traveller"]
+visible = false
+
+[node name="Follow" type="Camera3D" parent="Traveller"]
+top_level = true
+fov = 55.0
+near = 0.045
+far = 1100.0

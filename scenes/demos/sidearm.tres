@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://mechanics/equipment/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/demos/swift.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sidearm"
+model = ExtResource("2")
+mount = &"Hip"
+via = Vector3(0.165, -0.282, -0.076)
+low = Vector3(0.02, -0.34, -0.31)
+raised = Vector3(-0.072, -0.016, -0.493)
+draw_time = 0.5
+stow_time = 0.46
+carry_mass = 0.86
+carry_size = Vector3(0.046, 0.111, 0.223)
+swing_limit = 16
+swing_lift = 9
+swing_frequency = 3.2
+swing_damping = 0.64

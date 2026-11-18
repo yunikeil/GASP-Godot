@@ -1,0 +1,23 @@
+# Normalize EOL for all files that Git considers text files.
+* text=auto eol=lf
+
+# Preserve source assets, Godot resources and captured media byte-for-byte.
+*.res binary
+*.scn binary
+*.glb binary
+*.blend binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.zip binary
+# Motion capture source checksums are recorded against the original archives.
+*.bvh -text
+*.amc -text
+*.asf -text
+*.ttf binary
+*.cmd text eol=crlf
