@@ -4,6 +4,10 @@ The reference captures came from a local installation of Epic Games’ sample. G
 
 [View the half-speed comparisons](comparison.md) for sprinting, jumping and turning.
 
+## Shoe scuffs
+
+The [Unreal exporter](../dev/tools/export_gasp_scuffs.py) writes `Scuff_L` and `Scuff_R` markers to a local cue table (`assets/audio/gasp_scuffs.json`) with timestamps in seconds and a foot index (0 for left, 1 for right). Regular footsteps follow the contact curves. Entering a clip partway through skips earlier cues. Scuffs play only near the ground, last up to 0.22 seconds and fade out over the final 0.07 seconds. Slides have separate audio handling.
+
 ## Course and NPC lighting
 
 The `LevelVisuals` component in Unreal 5.7’s DefaultLevel and NPCLevel provided the white light direction (−30° pitch, −50° yaw in Unreal and +50° yaw in Godot), the 10 m fog start distance and the fog colors for three presets. Pads 01–03 change the background, fog, floor and blocks. NPCLevel uses the gray preset without lane markings.
