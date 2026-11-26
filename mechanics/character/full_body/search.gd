@@ -32,6 +32,8 @@ var _angles: Array[float] = []
 var _times: Array[float] = []
 var _clock := 0.
 var _goal := Vector3.ZERO
+var _forward_limit := -1.
+var _facing := Vector3.ZERO
 var _slide_bones := PackedInt32Array()
 var _slide_parents := PackedInt32Array()
 
@@ -44,7 +46,7 @@ func _init(data: Bank, dynamics: Resource):
 # Match a measured past segment and three future samples, all relative to
 # the presented root. Releasing input predicts finite braking distance.
 func predict(dt: float, point: Vector3, yaw: float, velocity: Vector3, goal: Vector3,
-		goal_angle: float) -> void:
+		goal_angle: float, strafe_limit := 0.) -> void:
 	_clock += dt
 	_times.append(_clock)
 	_history.append(point)
@@ -63,7 +65,12 @@ func predict(dt: float, point: Vector3, yaw: float, velocity: Vector3, goal: Vec
 	var past := inv * (_history[recent]-point)
 	past.y = angle_difference(yaw, _angles[recent])
 	query[1] = past
-	var path := motor.forecast(velocity, goal, FORECAST_TIMES) as PackedVector3Array
+	# Reuse the same directional speed caps for the trajectory and the
+	# higher resolution maneuver search. The instantaneous cap changes
+	# throughout a reversal, even with an unchanged forward command.
+	_forward_limit = strafe_limit if strafe_limit > 0. else -1.
+	_facing = Vector3.FORWARD.rotated(Vector3.UP,goal_angle) if strafe_limit > 0. else Vector3.ZERO
+	var path := motor.forecast(velocity, goal, FORECAST_TIMES, _forward_limit, _facing) as PackedVector3Array
 	# CMC_ABP.Update_Trajectory measures past and future travel over
 	# [-.30, -.20] and [.40, .50] seconds, independent of mesh yaw.
 	var before := _position_at(_clock - .20) - _position_at(_clock - .30)
@@ -79,7 +86,7 @@ func predict(dt: float, point: Vector3, yaw: float, velocity: Vector3, goal: Vec
 		var future_point := path[TRAJECTORY_SAMPLES[i]]
 		var travel := inv * future_point
 		travel.y = angle_difference(yaw,goal_angle)
-		if i==0 and velocity.length()>1. and goal.length()>1.:
+		if strafe_limit<=0. and i==0 and velocity.length()>1. and goal.length()>1.:
 			var heading := atan2(-future_point.x, -future_point.z)
 			travel.y = angle_difference(yaw,lerp_angle(heading,goal_angle,.55))
 		query[i+2] = travel
@@ -312,7 +319,7 @@ func choose_maneuver(keys: PackedStringArray, prefix: String, both: bool, layers
 	# A runner interrupted during braking still needs to match the next
 	# push, even when the capsule has slowed below the walking pace.
 	var slow_gait := maxf(motor.walk, motor.crouch)
-	var interrupted := chained or landing
+	var interrupted := chained or landing or (_forward_limit > 0. and "_180" in prefix)
 	var running := _goal.length() > slow_gait and (interrupted or speeds[0].length() > slow_gait)
 	# After a reversal the actor may still be rotating when the
 	# player asks for an obtuse corner. Forecast that push as well.
@@ -321,7 +328,7 @@ func choose_maneuver(keys: PackedStringArray, prefix: String, both: bool, layers
 	var preview := maxi(matching_steps, roundi(HORIZONS[1] * Bank.FPS)) if not reverse.is_zero_approx() else matching_steps
 	for tick in range(1, preview + roundi(HORIZONS[1] * Bank.FPS) + 1):
 		horizons.append(tick / Bank.FPS)
-	var forecast: PackedVector3Array = motor.forecast(reference.basis * speeds[0], _goal, horizons)
+	var forecast: PackedVector3Array = motor.forecast(reference.basis * speeds[0], _goal, horizons, _forward_limit, _facing)
 	var inverse := reference.affine_inverse()
 	var anchors := PackedVector3Array()
 	for anchor in plant_anchors:
