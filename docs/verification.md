@@ -1,8 +1,14 @@
 # Comparison with Game Animation Sample 5.7
 
-The reference captures came from a local installation of Epic Games’ sample. Godot checks ran at a fixed 60 Hz without capturing the mouse. The [log of 23 checks](checks.txt) contains the recorded results. To repeat the checks, run `pwsh -File dev/tools/verify.ps1` from the project root.
+The reference captures came from a local installation of Epic Games’ sample. Godot checks ran at a fixed 60 Hz without capturing the mouse. The [log of 24 checks](checks.txt) contains the recorded results. To repeat the checks, run `pwsh -File dev/tools/verify.ps1` from the project root.
 
 [View the half-speed comparisons](comparison.md) for sprinting, jumping and turning.
+
+## Short steps and camera turns
+
+The [DefaultLevel test](../dev/tests/gasp_camera_steps_check.gd) sends 12 short forward inputs, first in run mode and then in walk mode. When the input ends after 2, 4, 8 or 12 ticks, the controller starts blending back to idle immediately. For longer inputs, it selects a support foot and searches the braking clip for a frame with a matching stopping distance.
+
+The test turns the camera 90° in both directions from a standstill, both upright and crouching. The feet maintain their heading through the first 50°. Beyond that threshold, camera speed influences the turn clip selection. Running trials hold W without Shift and turn 90° and 175° to either side. They measure speed, toe height during braking and the exit heading. These are Godot behavior checks without a frame-by-frame Unreal comparison.
 
 ## Shoe scuffs
 

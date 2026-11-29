@@ -2,6 +2,7 @@ full_body_check exit 0 errors 0
 gasp_air_look_check exit 0 errors 0
 gasp_camera_presets_check exit 0 errors 0
 gasp_camera_run_check exit 0 errors 0
+gasp_camera_steps_check exit 0 errors 0
 gasp_chained_turns_check exit 0 errors 0
 gasp_directions_check exit 0 errors 0
 gasp_equipment_check exit 0 errors 0
@@ -39,6 +40,32 @@ GASP camera presets checked: nine rig offsets, lens, crouch, shoulder, collision
 Orbit armed/mirror [false, false] max position, speed, yaw errors 0.00013162087998 0.00000812024427 0.00000858237955 turn family differences 38
 Orbit armed/mirror [true, true] max position, speed, yaw errors 0.00013173138723 0.00000796831864 0.00000858237955 turn family differences 30
 Orbit armed/mirror [true, false] max position, speed, yaw errors 0.00013162087998 0.00000812024427 0.00000858237955 turn family differences 38
+
+--- gasp_camera_steps_check.log ---
+Tap 2 ticks, idle 0, peak toe height after braking 0.03276040405035
+Tap 4 ticks, idle 0, peak toe height after braking 0.03353387117386
+Tap 8 ticks, idle 0, peak toe height after braking 0.03254307806492
+Tap 12 ticks, idle 0, peak toe height after braking 0.04328271746635
+Tap 16 ticks, idle 18, peak toe height after braking 0.09086111187935
+Tap 24 ticks, idle 21, peak toe height after braking 0.18897275626659
+Tap 2 ticks, idle 0, peak toe height after braking 0.03275937587023
+Tap 4 ticks, idle 0, peak toe height after braking 0.03352069854736
+Tap 8 ticks, idle 0, peak toe height after braking 0.03357660025358
+Tap 12 ticks, idle 0, peak toe height after braking 0.0325438529253
+Tap 16 ticks, idle 17, peak toe height after braking 0.08287867903709
+Tap 24 ticks, idle 17, peak toe height after braking 0.07710191607475
+Idle turn -1.0 low false toe height (0.075007, 0.082074) turns 1 error 0.6783024546681
+Idle turn -1.0 low true toe height (0.075007, 0.075004) turns 1 error -2.75343814218427
+Camera -90.0 over 5 ticks, Run_Turn_R_090_Lfoot, min speed 3.83135199546814, low speed toe height 0.0
+Camera -175.325085310032 over 1 ticks, Run_Turn_R_180_Rfoot, min speed 0.16618184745312, low speed toe height 0.13449928164482
+Camera -175.325085310032 over 6 ticks, Run_Turn_R_180_Rfoot, min speed 0.43576762080193, low speed toe height 0.13512283563614
+Camera -175.325085310032 over 14 ticks, Run_Turn_R_180_Lfoot, min speed 0.94557100534439, low speed toe height 0.07500924170017
+Idle turn 1.0 low false toe height (0.092544, 0.075014) turns 1 error -0.56764113398653
+Idle turn 1.0 low true toe height (0.08422, 0.075015) turns 1 error 2.75344666167683
+Camera 90.0 over 5 ticks, Run_Turn_L_090_Rfoot, min speed 3.83135151863098, low speed toe height 0.0
+Camera 175.325085310032 over 1 ticks, Run_Turn_L_180_Rfoot, min speed 0.16618178784847, low speed toe height 0.13475327193737
+Camera 175.325085310032 over 6 ticks, Run_Turn_L_180_Rfoot, min speed 0.43576729297638, low speed toe height 0.07283014804125
+Camera 175.325085310032 over 14 ticks, Run_Turn_L_180_Rfoot, min speed 0.94557124376297, low speed toe height 0.07481294870377
 
 --- gasp_chained_turns_check.log ---
 Chained pivots, corner false, count 96, exits 90, backwards mean/max (m) 0.01829155185605 / 0.08988478175704, worst exit angle (deg) 72.7574221712128
