@@ -35,6 +35,9 @@ var _hold := 0.
 var strafe_limit := 0.
 var _sector := ""
 var _pan_rate := 0.
+var _was_strafing := false
+var _facing_offset := 0.
+var _offset_speed := 0.
 var _strafe_take_sector := ""
 var _gait := ""
 var _low := false
@@ -567,7 +570,40 @@ func resume_motion(point: Vector3, velocity: Vector3) -> void:
 	_stand_jump_apex = 0.
 	state = "Traversal" if _last_speed >= motor.run-.01 else "Idle"
 
+# Switching between camera-facing and travel-facing changes the desired
+# visual heading even on a perfectly straight path. Carry only that offset
+# through the pose blend, leaving the motor and camera response untouched.
+func _advance_facing_offset(dt: float, velocity: Vector3, goal: Vector3) -> float:
+	var strafing := strafe_limit > 0.
+	var switched := strafing != _was_strafing
+	_was_strafing = strafing
+	if state not in ["Start","Loop","Accelerate","Decelerate"] or _constrained or goal.is_zero_approx() or "_Reface_" in player.current.key:
+		_facing_offset = 0.
+		_offset_speed = 0.
+		return 0.
+	if switched and _last_speed > .6 and velocity.dot(goal) > 0.:
+		var offset := angle_difference(_target,yaw)
+		if absf(offset) < PI*.5:
+			_facing_offset = offset
+	if _facing_offset == 0. and _offset_speed == 0.: return 0.
+	var previous := _facing_offset
+	# Critically damped decay. Preserve angular velocity if Shift reverses
+	# the transition before the incoming gait has taken full weight.
+	var duration := Playback.Sample.bone_duration(Search.GROUND_BLEND,&"foot_l")
+	var rate := 5. / duration
+	var slope := _offset_speed + rate*_facing_offset
+	var decay := exp(-rate*dt)
+	_facing_offset = (_facing_offset + slope*dt)*decay
+	_offset_speed = (_offset_speed - rate*slope*dt)*decay
+	if absf(_facing_offset) < .001 and absf(_offset_speed) < .02:
+		_facing_offset = 0.
+		_offset_speed = 0.
+	return previous
+
 func _reset_stride() -> void:
+	_facing_offset = 0.
+	_offset_speed = 0.
+	_was_strafing = strafe_limit > 0.
 	_last_input = Vector3.ZERO
 	_sweep = 0.
 	_constrained = false
@@ -696,6 +732,7 @@ func update(dt: float, point: Vector3, facing: float, velocity: Vector3, goal: V
 	if not velocity.is_zero_approx(): _last_travel = velocity
 	player.evaluate(dt,position,_last_travel.rotated(Vector3.UP,-yaw))
 	search.pose = player.pose
+	var previous_offset := _advance_facing_offset(dt,velocity,goal)
 	_last_speed = speed
 	if lean_layer:
 		# Apply this after Pose Search and before foot placement. The
@@ -721,7 +758,9 @@ func update(dt: float, point: Vector3, facing: float, velocity: Vector3, goal: V
 		# Get_DesiredFacing samples trajectory rotation at +0.5 seconds.
 		steer_heading = yaw + lerp_angle(search.query[2].y,search.query[3].y,(.50-.35)/(.70-.35))
 	var authored_turn := state in ["Pivot","Turn"] or "_Reface_" in clip.key
-	var next := yaw + _steer(dt,steer_heading,authored_turn)
+	# Apply course steering in the unblended frame. This keeps camera pans
+	# responsive without steering away the residual rotation a second time.
+	var next := yaw - previous_offset + _steer(dt,steer_heading,authored_turn)
 	# Discrete turns and reorienting starts already have root rotation.
 	# Adding capsule alignment there doubles the turn. Continue to follow
 	# a sustained camera pan when its target keeps moving with the player.
@@ -764,4 +803,5 @@ func update(dt: float, point: Vector3, facing: float, velocity: Vector3, goal: V
 			next = yaw
 		elif _sector != "F" or state not in ["Start","Loop","Accelerate","Decelerate"]:
 			next = facing
+	next += _facing_offset
 	yaw = wrapf(rotate_toward(yaw,next,14.*dt),-PI,PI)
