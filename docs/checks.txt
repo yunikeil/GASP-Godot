@@ -4,6 +4,7 @@ gasp_camera_presets_check exit 0 errors 0
 gasp_camera_run_check exit 0 errors 0
 gasp_camera_steps_check exit 0 errors 0
 gasp_chained_turns_check exit 0 errors 0
+gasp_diagonal_sprint_check exit 0 errors 0
 gasp_directions_check exit 0 errors 0
 gasp_equipment_check exit 0 errors 0
 gasp_foley_check exit 0 errors 0
@@ -71,6 +72,20 @@ Camera 175.325085310032 over 14 ticks, Run_Turn_L_180_Rfoot, min speed 0.9455712
 Chained pivots, corner false, count 96, exits 90, backwards mean/max (m) 0.01829155185605 / 0.08988478175704, worst exit angle (deg) 72.7574221712128
 Chained pivots, corner true, count 96, exits 90, backwards mean/max (m) 0.01699284989764 / 0.06069953079865, worst exit angle (deg) 60.3440246377673
 
+--- gasp_diagonal_sprint_check.log ---
+Shift true side 1.0 ticks 85 pan 0.0 max yaw step (deg) 4.10053902333556 max change 1.67426856493029
+Shift false side 1.0 ticks 85 pan 0.0 max yaw step (deg) 4.10053902333556 max change 1.67426856493029
+Shift true side 1.0 ticks 6 pan 0.0 max yaw step (deg) 4.10053902333556 max change 1.67426856493029
+Shift false side 1.0 ticks 48 pan 0.0 max yaw step (deg) 2.4051615624723 max change 2.03762381458619
+Shift true side 1.0 ticks 60 pan 0.012 max yaw step (deg) 3.54676642911887 max change 1.42201736243809
+Shift false side 1.0 ticks 60 pan 0.012 max yaw step (deg) 5.35815721306785 max change 2.59458383357116
+Shift true side -1.0 ticks 85 pan 0.0 max yaw step (deg) 4.10053913085669 max change 1.67426860883165
+Shift false side -1.0 ticks 85 pan 0.0 max yaw step (deg) 4.10053913085666 max change 1.67426860883163
+Shift true side -1.0 ticks 6 pan 0.0 max yaw step (deg) 4.10053913085669 max change 1.67426860883165
+Shift false side -1.0 ticks 48 pan 0.0 max yaw step (deg) 2.40516162553856 max change 2.03762386801518
+Shift true side -1.0 ticks 60 pan -0.012 max yaw step (deg) 3.54676815717561 max change 1.42201427841436
+Shift false side -1.0 ticks 60 pan -0.012 max yaw step (deg) 5.35815743051491 max change 2.59458050726118
+
 --- gasp_directions_check.log ---
 0 Run_Start_F_Lfoot / Run_Start_F_Rfoot   Run_Stop_F_Lfoot / Run_Stop_F_Rfoot delta 0.0
 1 Run_Start_FR_Rfoot / Run_Start_FR_Rfoot   Run_Stop_FR_Lfoot / Run_Stop_FR_Lfoot delta 0.00000552254551
@@ -99,12 +114,14 @@ Chained pivots, corner true, count 96, exits 90, backwards mean/max (m) 0.016992
 UE 5.7 24 trials, peak error 0.00000552254551 m/s, exact start 14, stop 18
 
 --- gasp_equipment_check.log ---
-Rifle peak wrist bend R/L (27.91931, 30.9428) minimum elbow angle 67.8898468780682 stock clearance 0.06911893934011
-Stock radial error (mm) 0.18233162164688 support error (mm) 0.02425889397273
-Grip error (m) 0.0000516576838 bore error (deg) 0.00014240000183 shots 1 passed true
+Rifle peak wrist bend R/L (27.92338, 29.26093) minimum elbow angle 67.8900586139324 stock clearance 0.06911889463663
+Stock radial error (mm) 0.18369507789612 support error (mm) 0.02476166991983
+Swing/lift (degrees) (25.96238, 14.28031)(9.77777, 7.708641) pin and solver drift (mm) 0.01544393126096 / 4.88797994330525
+Grip error (m) 0.00005121316644 bore error (deg) 0.00012407404024 shots 1 passed true
 
 --- gasp_foley_check.log ---
-GASP Foley event counts: { &"walk": 5, &"run": 7, &"slideLong": 1, &"scuff": 1, &"jump": 1, &"land": 1 }
+Turn and restart events: { &"walk": 16, &"scuff": 1, &"run": 8 }
+GASP Foley event counts: { &"walk": 6, &"run": 7, &"slideLong": 1, &"jump": 1, &"land": 1 } max levels (dB): { &"walk": -12.0, &"run": -16.0, &"slideLong": -13.0, &"jump": -17.5, &"land": -16.0 }
 
 --- gasp_jump_turn_check.log ---
 Stand, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00333466473967 | supported ticks 22 | backwards (m) 0.1331701229016
@@ -179,7 +196,7 @@ Checked startup, guide, Mover/CMC, single player skeleton and all scene shortcut
 
 --- gasp_stride_check.log ---
 wall actual/animated travel (m) 0.0 / 0.0
-glance actual/animated travel (m) 0.57271766662598 / 0.5727171767503
+glance actual/animated travel (m) 0.57271766662598 / 0.57271765172482
 crouch actual/animated travel (m) 0.5492057800293 / 0.54920582845807
 circle actual/animated travel (m) 0.96428837813437 / 0.96430491283536
 circle_right actual/animated travel (m) 0.96428837813437 / 0.96430451795459
