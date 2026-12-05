@@ -302,6 +302,42 @@ func _continuation(layers: Array, t: float) -> PackedVector3Array:
 			sample_pose[index] = sample_pose[index].lerp(value, weight)
 	return sample_pose
 
+# Takeoff and landing clips have different lead-ins. Rank the left/right
+# takes at the same physical event, including the feet halfway into the fade.
+func choose_jump(keys: PackedStringArray, layers: Array, fade: float, landing: bool) -> void:
+	var half := Playback.Sample.bone_duration(fade, &"foot_l") * .5
+	var entry := _continuation(layers, 0.)
+	var mid := _continuation(layers, half)
+	best_cost = INF
+	count += 1
+	candidates = 0
+	for key in keys:
+		var rows: PackedVector3Array = bank.features[key]
+		var event := 1
+		while event < bank.count(key) - 1:
+			var height := rows[event * Bank.WIDTH].z
+			if (height <= .001 if landing else height >= .025):
+				break
+			event += 1
+		# A moving landing absorbs weight on one foot before transferring
+		# it to the next. Match the first loaded sole, not just root height.
+		if landing and "_Stand_" not in key:
+			var loaded := event
+			while loaded < bank.count(key):
+				var contacts := rows[loaded * Bank.WIDTH + 11]
+				if maxf(contacts.x, contacts.y) >= FootPlacement.PLANT_CONTACT:
+					event = loaded
+					break
+				loaded += 1
+		var start := event - .5
+		var cost := _foot_pose_cost(rows, start, entry, 0.)
+		cost += _foot_pose_cost(rows, start + half * Bank.FPS, mid, 0.)
+		candidates += 1
+		if cost < best_cost:
+			best_cost = cost
+			result = key
+			frame = event
+
 func choose_maneuver(keys: PackedStringArray, prefix: String, both: bool, layers: Array,
 		fade: float, chained := false, landing := false) -> bool:
 	count += 1
