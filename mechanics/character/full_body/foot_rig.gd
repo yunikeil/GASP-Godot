@@ -57,6 +57,7 @@ class Leg:
 	var aligned := Transform3D.IDENTITY
 	var goal := Transform3D.IDENTITY
 	var foot_to_ball := Vector3.ZERO
+	var ball_height := 0.
 	var plane := Plane(Vector3.UP, 0.)
 	var surface := Plane(Vector3.UP, 0.)
 	var on_surface := false
@@ -80,6 +81,8 @@ class Leg:
 		calf = rig.find_bone("calf_" + side)
 		ankle = rig.find_bone("foot_" + side)
 		ball = rig.find_bone("ball_" + side)
+		# UEFN bind poses are Z-up before playback converts the root.
+		ball_height = absf(rig.get_bone_global_rest(ball).origin.z - rig.get_bone_global_rest(rig.find_bone("root")).origin.z)
 		ik_foot = rig.find_bone("ik_foot_" + side)
 
 	func reset() -> void:
@@ -260,10 +263,24 @@ func _place(leg: Leg, contact: float, strength: float, base: Vector3,
 	else:
 		leg.planted = gap <= radius * replant and leg.twist <= UNPLANT_ANGLE * REPLANT_RATIO
 
+	# During the landing blend the input ankle can be far from the
+	# support we just solved. Measure reach to the ball from the hip
+	# instead of rejecting a valid plant on the animated ankle gap.
+	if landing_transfer and leg.previous_ball.is_finite() and strength > 0.:
+		var low := leg.plane.distance_to(leg.previous_ball) < .08
+		var loaded := contact >= (.55 if leg.planted else .85)
+		if low and loaded and leg.source_height < PLANT_HEIGHT:
+			var hip := _world(leg.thigh).origin
+			var knee := _world(leg.calf).origin
+			var chain := hip.distance_to(knee) + knee.distance_to(ankle.origin)
+			var target := leg.previous_ball - leg.input.basis * leg.foot_to_ball
+			leg.planted = hip.distance_to(target) <= chain + leg.foot_to_ball.length() * HEEL_LIFT_RATIO
 	if leg.planted:
 		# A planted ball is fixed in world space. Keep the incoming foot
 		# orientation and store the release offset in root space.
 		var anchor := leg.unaligned * leg.foot_to_ball if leg.valid else input_ball
+		if landing_transfer and leg.previous_ball.is_finite():
+			anchor = leg.previous_ball
 		leg.offset.reset(root_basis.transposed() * (anchor - input_ball).slide(Vector3.UP))
 		leg.swing_offset.reset()
 		leg.fully_unaligned = false
@@ -488,6 +505,10 @@ func _transfer_support(leg: Leg, dt: float) -> void:
 			var reachable := 1. - smoothstep(.08,UNPLANT_RADIUS,travel.length())
 			hold = low * (1.-maxf(loaded,higher)) * reachable
 			leg.goal.origin -= travel * hold
+		if landing_transfer:
+			# A released shoe moving at stride speed needs clearance even
+			# if the outgoing clip still contributes a contact curve.
+			free = maxf(free, smoothstep(1., 3., pace) * (1. - hold))
 		clearance = smoothstep(.3,2.,pace) * free * lerpf(.075,.04,hold)
 	leg.toe_clearance = move_toward(leg.toe_clearance,clearance,dt * 1.6)
 	if leg.toe_clearance > 0. and not leg.planted:
@@ -498,9 +519,7 @@ func _solve(leg: Leg, strength: float, dt: float, support: Leg = null) -> void:
 	var hip := _world(leg.thigh)
 	var knee := _world(leg.calf)
 	var foot := _world(leg.ankle)
-	var upper := knee.origin - hip.origin
-	var lower := foot.origin - knee.origin
-	var chain := upper.length() + lower.length()
+	var chain := hip.origin.distance_to(knee.origin) + knee.origin.distance_to(foot.origin)
 	if landing_transfer or avoid_shoe_overlap or leg.toe_clearance > 0.:
 		_transfer_support(leg, dt)
 	_limit_target(leg, hip.origin, chain)
@@ -516,11 +535,40 @@ func _solve(leg: Leg, strength: float, dt: float, support: Leg = null) -> void:
 		leg.goal.origin += leg.separation.value * (1. - pow(leg.release_retention, 60. * dt))
 	leg.previous_separation_goal = before_separation
 	leg.goal = foot.interpolate_with(leg.goal, strength)
+	# The outgoing flight pose can still dominate before the contact
+	# curve rises. Keep its toe above the actual surface during handoff.
+	if landing_transfer and leg.on_surface:
+		var ball := leg.goal * leg.foot_to_ball
+		var depth := leg.ball_height - leg.surface.distance_to(ball)
+		leg.goal.origin.y += maxf(0., depth) / leg.surface.normal.y
 	if ground_contact_soles and strength > 0. and leg.alignment > 0.:
 		# Enforce the traced plane after the pelvis and leg-extension targets
 		# are chosen. Release the correction with the authored contact weight.
 		# Vertical correction preserves the ball's planar lock.
 		leg.goal.origin.y += _sole_lift(leg, leg.goal) * leg.alignment
+	_solve_chain(leg, hip, knee, foot)
+
+# A descending toe can reach the ground just before the capsule. Only
+# correct penetration, without planting a foot or starting Land in midair.
+func clear_descending_feet(base: Vector3) -> void:
+	for leg in legs:
+		var ball := _world(leg.ball).origin
+		if ball.y - leg.ball_height >= base.y:
+			continue
+		_query.from = Vector3(ball.x, base.y + leg.ball_height, ball.z)
+		_query.to = ball - Vector3.UP * leg.ball_height
+		var hit := rig.get_world_3d().direct_space_state.intersect_ray(_query)
+		if hit.is_empty() or hit.normal.y < _floor_normal_limit:
+			continue
+		var ankle := _world(leg.ankle)
+		leg.goal = ankle
+		leg.goal.origin.y += hit.position.y + leg.ball_height / hit.normal.y - ball.y
+		_solve_chain(leg, _world(leg.thigh), _world(leg.calf), ankle)
+
+func _solve_chain(leg: Leg, hip: Transform3D, knee: Transform3D, foot: Transform3D) -> void:
+	var upper := knee.origin - hip.origin
+	var lower := foot.origin - knee.origin
+	var chain := upper.length() + lower.length()
 	if leg.ik_foot >= 0:
 		var parent := _world(rig.get_bone_parent(leg.ik_foot))
 		var target := parent.affine_inverse() * leg.goal
