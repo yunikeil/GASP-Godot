@@ -213,18 +213,10 @@ func _animate(delta: float) -> Skeleton3D:
 	if wall:
 		travel = w.get_real_velocity().slide(Vector3.UP)
 	var intent := travel if airborne else goal
-	# Falling speed alone cannot predict a landing. Sweep the actual body
-	# through the remaining anticipation interval, rejecting side walls.
-	var near_floor := not airborne
-	if airborne and _descent > 0.:
-		var hit := KinematicCollision3D.new()
-		var lead: float = .20*2.*motor.jump_speed/motor.gravity
-		var path: Vector3 = w.velocity*lead-Vector3.UP*(.5*motor.gravity*lead*lead)
-		near_floor = w.test_move(w.global_transform,path,hit) and hit.get_normal().y>=cos(w.floor_max_angle)
 	controller.strafe_limit = _forward_limit if _face_camera else 0.
 	controller.update(delta,w.global_position,w.global_rotation.y,travel,intent,
 			low,air_phase,slide.age,slide.remaining if slide.active else 0.,
-			w.traveller.orbit.turn_remaining() if w.traveller.view != 0 else 0.,wall,near_floor,_descent)
+			w.traveller.orbit.turn_remaining() if w.traveller.view != 0 else 0.,wall,_descent)
 	lab.model.global_transform = Transform3D(Basis(Vector3.UP,controller.yaw),controller.origin)
 	_face_aim(delta)
 	# A foot can still be releasing the old support when the new heading
@@ -235,10 +227,12 @@ func _animate(delta: float) -> Skeleton3D:
 		_turn_clearance_time = maxf(0., _turn_clearance_time - delta)
 	_last_clearance_yaw = controller.yaw
 	feet.avoid_shoe_overlap = controller.state == "Pivot" or _turn_clearance_time > 0.
-	feet.landing_transfer = controller.landing_transfer and not goal.is_zero_approx()
+	feet.landing_transfer = controller.landing_transfer and (not goal.is_zero_approx() or travel.length_squared() > .01)
 	var supported: bool = w.is_on_floor() and controller.state not in ["Slide","SlideIn","Recover"]
 	feet.resolve(w.global_position,controller.player.pose,supported,controller.state=="Stop",
 			delta,controller.lean,controller.player.layers.size()>1)
+	if airborne and _descent > 0.:
+		feet.clear_descending_feet(w.global_position)
 	controller.search.plant_anchors = feet.plants()
 	var view := Vector2.INF
 	if airborne and w.traveller.view != 0:

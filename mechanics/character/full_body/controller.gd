@@ -8,6 +8,8 @@ const AirLook = preload("air_look.gd")
 var air_look: AirLook
 const SLIDE_ENTRY_FADE := .105
 const SLIDE_SEATED_FRAME := 30.
+const LAUNCH_FADE := .15
+const LAND_FADE := .20
 const LAND_TRANSFER_FADE := .15
 const TURN_TRIGGER := 50. * PI / 180.
 const STOP_SETTLE := .20
@@ -70,7 +72,7 @@ func _play(mode: String, key: String, first := 0., fade := .15, loop := false) -
 		elif mode == "Turn":
 			fade = .16
 		elif mode != "Idle":
-			fade = .15 if mode=="Launch" else (.20 if mode=="Land" else Search.GROUND_BLEND)
+			fade = LAUNCH_FADE if mode=="Launch" else (LAND_FADE if mode=="Land" else Search.GROUND_BLEND)
 	player.play(key,first,fade,loop,profiled)
 	# A pivot continues an already moving stride. Accumulate its first
 	# interval of root movement in the same tick as the new command.
@@ -402,7 +404,7 @@ func _ground(speed: float, goal: Vector3, low: bool, recovery_support := -1) -> 
 func _jump_gait(speed: float) -> String:
 	return "Stand" if speed<.6 else ("Sprint" if speed>5.5 else ("Run" if speed>3.7 else "Walk"))
 
-func _air(phase: float, speed: float, near_floor: bool, descending: float) -> float:
+func _air(phase: float, speed: float, descending: float) -> float:
 	if state not in ["Launch","Land"] or (state=="Land" and phase<1.5):
 		_impact_speed = 0.
 		_off_edge = phase >= 1.5
@@ -418,54 +420,44 @@ func _air(phase: float, speed: float, near_floor: bool, descending: float) -> fl
 			return clip.frame
 		_jump_style = _jump_gait(speed)
 		var base := "Jump_F_Start_"+_jump_style+"_"
-		if _jump_style=="Stand" and search.pose.size()>0:
-			search.choose([base+("Rfoot" if search.pose[7].z<search.pose[5].z else "Lfoot")],0,4)
+		if _jump_style == "Stand":
+			if search.pose.is_empty():
+				search.choose([base+"Lfoot",base+"Rfoot"],0,4)
+			else:
+				search.choose([base+("Rfoot" if search.pose[7].z<search.pose[5].z else "Lfoot")],0,4)
 		else:
-			search.choose([base+"Lfoot",base+"Rfoot"],0,4)
+			search.choose_jump([base+"Lfoot",base+"Rfoot"],player.layers,LAUNCH_FADE,false)
 		group = "Jumps_Far" if _jump_style=="Sprint" else "Jumps"
-		_play("Launch",search.result,search.frame,.09)
+		_play("Launch",search.result,search.frame,LAUNCH_FADE)
 		if _jump_style=="Stand":
 			_stand_jump_apex = _jump_apex_frame(player.current)
 		else:
-			_takeoff = 1.
-			while _takeoff<player.current.end-1 and player.current.rows[int(_takeoff)*Bank.WIDTH].z<.025:
-				_takeoff += 1.
+			_takeoff = search.frame - .5
 	_impact_speed = maxf(_impact_speed,descending)
-	if state=="Launch":
-		if phase<2. and (not near_floor or _impact_speed>=7.) and (phase>=1.8 or _off_edge):
-			var current := player.current
-			if not current.cyclic and current.frame >= current.end-1.:
-				_play("Launch","Jump_Loop_Fall",0.,.15,true)
+	# In the sample, Land begins on the first grounded tick. The beginning
+	# of a landing take contains an unrelated fall, not the end of this jump.
+	if phase < 2.:
+		var current := player.current
+		if not current.cyclic and current.frame >= current.end-1.:
+			_play("Launch","Jump_Loop_Fall",0.,LAUNCH_FADE,true)
+		if _off_edge or player.current.cyclic:
 			return -1.
 		var flight: float = 2.*motor.jump_speed/motor.gravity
-		if _jump_style=="Stand" and phase<2. and not player.current.cyclic:
+		if _jump_style=="Stand":
 			# Align the recorded root apex to the ballistic apex. The jump
 			# trajectory in Pose Search reaches its minimum play rate on descent.
 			var from_apex := (phase-1.5)*flight
 			var clip := player.current
 			clip.rate = .85 if from_apex>0. else 1.
 			return clampf(_stand_jump_apex+from_apex*clip.rate*Bank.FPS,0.,clip.end)
-		if phase<1.80 and _jump_style!="Stand" and not _off_edge:
-			return maxf(player.current.frame,_takeoff+maxf(0.,phase-1.)*flight*Bank.FPS)
+		return maxf(current.frame,_takeoff+maxf(0.,phase-1.)*flight*Bank.FPS)
 	if state!="Land":
 		var gait := _jump_gait(speed)
 		var intensity := "Heavy" if _impact_speed >= 7. else "Light"
 		group = "Stand_"+("Idle" if gait=="Stand" else gait)+"_Lands_"+intensity
 		var prefix := "Jump_F_Land_"+gait+"_"+intensity+"_"
-		var lead := roundi(maxf(2.-phase,0.)*2.*motor.jump_speed/motor.gravity*Bank.FPS)
-		# Contact in the heavy takes is at frame 30, light at 15 (30 Hz).
-		var contact_frame := 30 if intensity=="Heavy" else 15
-		search.choose([prefix+"Lfoot",prefix+"Rfoot"],contact_frame-1-lead,contact_frame+1-lead)
-		var first := float(search.frame)
-		if _jump_style=="Stand" or intensity=="Heavy":
-			# Start at the midpoint of the asset's final descent interval
-			# when the capsule touches down.
-			var rows: PackedVector3Array = bank.features[search.result]
-			var contact := 1
-			while contact<bank.count(search.result)-1 and rows[contact*Bank.WIDTH].z>.001:
-				contact += 1
-			first = contact-.5
-		_play("Land",search.result,first,.2)
+		search.choose_jump([prefix+"Lfoot",prefix+"Rfoot"],player.layers,LAND_FADE,true)
+		_play("Land",search.result,search.frame-.5,LAND_FADE)
 	return -1.
 
 func _jump_apex_frame(clip: Playback.Sample) -> float:
@@ -646,7 +638,7 @@ func _travel_loop(speed: float, low: bool) -> void:
 	_play("Loop",key,search.frame,.15,true)
 
 func update(dt: float, point: Vector3, facing: float, velocity: Vector3, goal: Vector3,
-		low: bool, jump_phase: float, slide_age: float, remaining: float, idle_turn := 0., wall := false, near_floor := true, descending := 0.) -> void:
+		low: bool, jump_phase: float, slide_age: float, remaining: float, idle_turn := 0., wall := false, descending := 0.) -> void:
 	var speed := velocity.length()
 	if state=="" or _point.distance_squared_to(point)>1.:
 		_reset_stride()
@@ -697,9 +689,9 @@ func update(dt: float, point: Vector3, facing: float, velocity: Vector3, goal: V
 	# The motor reports the recovery window for another .3 seconds on the
 	# ground. Consume touchdown once, never restart Land after a new command.
 	elif jump_phase >= 0. and jump_phase < 2.:
-		position = _air(jump_phase,speed,near_floor,descending)
+		position = _air(jump_phase,speed,descending)
 	elif jump_phase >= 2. and state == "Launch" and (maxf(_impact_speed,descending)>=7. or not (goal.is_zero_approx() and speed>.65)):
-		position = _air(jump_phase,speed,near_floor,descending)
+		position = _air(jump_phase,speed,descending)
 	elif state in ["Slide", "SlideIn"]:
 		_slide(dt, 0., low, not goal.is_zero_approx())
 	elif state in ["Recover", "RecoverGrounded"]:
@@ -726,6 +718,8 @@ func update(dt: float, point: Vector3, facing: float, velocity: Vector3, goal: V
 	var clip := player.current
 	if _constrained and state=="Loop":
 		clip.rate = clampf(speed/maxf(clip.feature(0).y,.1),.16,1.5)
+	elif state == "Land" and not clip.key.begins_with("Jump_F_Land_Stand_"):
+		clip.rate = Search.trajectory_play_rate(clip.rows,clip.frame,search.rate_speed_sum)
 	elif position<0. and state in ["Start","Loop","Stop","Accelerate","Decelerate","Pivot"]:
 		clip.rate = Search.trajectory_play_rate(clip.rows, clip.frame, search.rate_speed_sum)
 	# The sample graph retains world-space travel even as the mesh rotates at rest.
