@@ -80,7 +80,68 @@ func _jump(approach: String, resume: int, turn: float = PI) -> void:
 	lab.queue_free()
 	await frames(2)
 
+# Read the last fixed-step pose, independent of the render interpolation fraction.
+func _toe(sample, body, side: String) -> Vector3:
+	var rig: Skeleton3D = body.rig
+	var bone := rig.find_bone("ball_" + side)
+	var point := Vector3.ZERO
+	while bone >= 0:
+		point = sample.bones[bone] * point
+		bone = rig.get_bone_parent(bone)
+	return sample.model * body.actor.transform * rig.transform * point
+
+# Match the README recording. In UE 5.7 the last airborne tick is 123,
+# then the right foot takes the impact and the left carries the next step.
+func _running_jump() -> void:
+	var lab = walking_level()
+	root.add_child(lab)
+	await frames(36)
+	lab.set_physics_process(false)
+	var body = lab.get_node("FullBody")
+	body.normal_run = true
+	var cmd = lab.input_sample
+	cmd.active = true
+	var w = lab.walker
+	w.position = Vector3(-10.,.01,18.)
+	w.rotation.y = 0.
+	w.traveller.orbit.reset(0.,-.18)
+	w.reset_momentum()
+	w.traveller.reset_interpolation()
+	var contact := -1
+	var transfer := -1
+	var previous := Vector3.INF
+	var slip := 0.
+	for tick in range(-84, 150):
+		cmd.axis = Vector2.UP if tick >= 0 else Vector2.ZERO
+		cmd.jump = tick == 62
+		if tick >= 108:
+			var sample = w.traveller._history.current
+			var left := _toe(sample,body,"l")
+			var right := _toe(sample,body,"r")
+			var state: String = body.controller.state
+			check(minf(left.y,right.y) > -.005,"Toe through the floor at tick %d" % tick)
+			if not w.is_on_floor():
+				check(state == "Launch", "Landing blended in before floor contact")
+				check(left.z < right.z,"Feet swapped on descent")
+			elif contact < 0:
+				contact = tick
+				check(state == "Land" and right.y < .06 and left.y > .10,"Wrong landing support")
+			if contact >= 0:
+				if previous.is_finite() and maxf(previous.y,right.y) < .05 and transfer < 0:
+					slip += (right - previous).slide(Vector3.UP).length()
+				if transfer < 0 and left.y < .055:
+					transfer = tick
+				previous = right
+		await physics_frame
+	check(absi(contact - 124) <= 1, "Running jump contact timing")
+	check(transfer > contact and transfer <= contact + 10, "Missing first running step")
+	check(slip < .10, "Landing foot slid before weight transfer")
+	print("Running jump | contact ",contact," | left support ",transfer," | right toe travel (m) ",slip)
+	lab.queue_free()
+	await frames(2)
+
 func test() -> void:
+	await _running_jump()
 	for approach in ["Stand","Walk","Sprint"]:
 		await _jump(approach,25)
 		await _jump(approach,58)
