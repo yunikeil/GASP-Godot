@@ -28,6 +28,10 @@ var left: Arm
 var _spine: int
 var _hips: int
 var _neck: int
+var _lumbar: int
+var _head_chain := PackedInt32Array()
+var _aim_rest: Array[Basis] = []
+var _neck_center := Vector3.INF
 var _grip_hand := {}
 var _support_hand := {}
 var _fingers: Array[Dictionary] = []
@@ -125,6 +129,14 @@ func bind_native(rig: Skeleton3D, space: Transform3D) -> void:
 	_spine = rig.find_bone("spine_03")
 	_hips = rig.find_bone("pelvis")
 	_neck = rig.find_bone("neck_01")
+	_lumbar = rig.find_bone("spine_01")
+	_head_chain = PackedInt32Array([_neck,rig.find_bone("neck_02"),rig.find_bone("head")])
+	_aim_rest.clear()
+	_neck_center = Vector3.INF
+	# UEFN bind poses are Z-up. Playback removes the root conversion.
+	var upright := Basis(Vector3.RIGHT,PI*.5)*space.basis
+	for bone in _head_chain:
+		_aim_rest.append((upright*rig.get_bone_global_rest(bone).basis).orthonormalized())
 	for side in ["r","l"]:
 		var hand := {}
 		for digit in ["index","middle","ring","pinky"]:
@@ -191,6 +203,7 @@ func carry_native(dt: float) -> void:
 	# Leave both hands free for the lip, preserving the selected slot.
 	_trigger = false
 	_hands_free = true
+	_neck_center = Vector3.INF
 	_sync(dt)
 
 func trigger() -> void:
@@ -243,25 +256,46 @@ func _brace(arm: Arm, line: Vector3, weight: float) -> void:
 	var turn := Quaternion(current,line.normalized())
 	arm.orient(clavicle,Basis(turn)*base.basis,weight)
 
-func _shoulder_weapon(draw: float, focus: float, long_gun: bool) -> void:
+func _steady_aim(dt: float, focus: float, long_gun: bool) -> void:
+	# Counter the gait in model space so moving the camera has no filter lag.
+	# Rotate below the shoulders before solving the stock and both hands.
+	var point := right.pose(_neck).origin
+	if not _neck_center.is_finite(): _neck_center = point
+	_neck_center = _neck_center.lerp(point,1.-exp(-dt/.20))
+	var lower := right.pose(_lumbar)
+	var axis := point-lower.origin
+	var delta := _neck_center-point
+	delta.y = 0.
+	delta.z *= .45
+	var balance := Quaternion(axis.normalized(),(axis+delta.limit_length(.08)).normalized())
+	right.orient(_lumbar,Basis(balance)*lower.basis,focus*.96)
+
+	# Aim along the view, retaining a little of the captured motion. Use
+	# absolute bone frames so each child accounts for its parent's correction.
+	var pitch := clampf(_walker.traveller.orbit.pitch,-.65,.55)
+	var sight := Basis.from_euler(Vector3(pitch,0.,-.10 if long_gun else 0.))
+	for i in _head_chain.size():
+		right.orient(_head_chain[i],sight*_aim_rest[i],focus*.9)
+
+func _shoulder_weapon(dt: float, draw: float, focus: float, long_gun: bool) -> void:
 	if draw <= 0.: return
-	# Keep the support shoulder forward. Counter-rotate the neck so that
-	# the head continues to follow the sights instead of the left arm.
+	# Keep the support shoulder forward.
 	var chest := right.pose(_spine).basis
 	var facing := atan2(chest.y.x,chest.y.z)
 	var stance := lerpf(-.33,-.51,focus) if long_gun else -.09
 	var twist := clampf(angle_difference(facing,stance),-.85,.85)*draw
-	var neck := right.pose(_neck).basis
 	var elevation := clampf(_walker.traveller.orbit.pitch*.65,-.60,.55)*focus if long_gun else 0.
 	right.orient(_spine,Basis(Vector3.RIGHT,elevation)*Basis(Vector3.UP,twist)*chest,1.)
+	if focus > 0.: _steady_aim(dt,focus,long_gun)
 	if long_gun:
 		var frame := Basis(Vector3.RIGHT,elevation)
 		_brace(right,frame*Vector3(.91,-.08,.40),draw)
 		_brace(left,frame*Vector3(-.69,-.04,-.73),draw)
-	var yaw := atan2(neck.y.x,neck.y.z)
-	var pitch := clampf(_walker.traveller.orbit.pitch,-.65,.55)
-	var look := Basis.from_euler(Vector3(pitch,-yaw,-.10 if long_gun else 0.))
-	right.orient(_neck,look*neck,focus)
+	elif focus > 0.:
+		# Two-handed pistol grip. Remove the running arm swing at the
+		# clavicles so the sight line does not drift away from the head.
+		_brace(right,Vector3(.98,-.05,-.16),focus)
+		_brace(left,Vector3(-.98,-.05,-.16),focus)
 
 func solve_native(dt: float) -> void:
 	_hands_free = false
@@ -273,6 +307,7 @@ func solve_native(dt: float) -> void:
 	var item := loadout.current
 	_sync(dt)
 	if not item:
+		_neck_center = Vector3.INF
 		return
 	var entry: Array = visuals[item.id]
 	var grip: Transform3D = entry[1]
@@ -282,7 +317,8 @@ func solve_native(dt: float) -> void:
 	var draw := smoothstep(Items.GRAB,1.,p)
 	var focus: float = _walker.focus_weight*smoothstep(.72,1.,p)
 	var long_gun := item.mount == &"Back"
-	_shoulder_weapon(draw,focus,long_gun)
+	if focus <= 0.: _neck_center = Vector3.INF
+	_shoulder_weapon(dt,draw,focus,long_gun)
 	var shoulder := right.pose(right.upper).origin
 	var lower := Basis.from_euler(Vector3(deg_to_rad(item.low_pitch),.035 if long_gun else .12,0.))
 	var pose := Transform3D(lower,shoulder+item.low)
