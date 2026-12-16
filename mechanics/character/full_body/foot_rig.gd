@@ -117,6 +117,7 @@ var shin_radius := .046
 var _root: int
 var _ik_root: int
 var _pelvis_offset := Spring.new()
+var _height_center := NAN
 var _query := PhysicsRayQueryParameters3D.new()
 var _floor_normal_limit: float
 var _last := Vector3.INF
@@ -601,11 +602,12 @@ func _solve_chain(leg: Leg, hip: Transform3D, knee: Transform3D, foot: Transform
 	_rotate(leg.ankle, leg.goal.basis)
 
 func resolve(base: Vector3, features: PackedVector3Array, grounded: bool, stopping: bool,
-		dt: float, lean := 0., _blending := false) -> void:
+		dt: float, lean := 0., _blending := false, steadiness := 0.) -> void:
 	if not grounded or _last.distance_squared_to(base) > 1.:
 		for leg in legs:
 			leg.reset()
 		_pelvis_offset.reset()
+		_height_center = NAN
 		lift = 0.
 	_last = base
 	if not grounded:
@@ -624,6 +626,15 @@ func resolve(base: Vector3, features: PackedVector3Array, grounded: bool, stoppi
 		_place(legs[i], features[11][i], strength, base, source, root_basis, dt, stopping)
 	_pelvis_offset.advance(_pelvis_target().limit_length(2.5), 100., dt)
 	var offset := _pelvis_offset.value * (1. - clampf(features[13].z, 0., 1.))
+	# Absorb the stride crests with knee flexion. Foot targets were captured
+	# above, so the planted soles remain fixed and no spine bones stretch.
+	if steadiness > 0.:
+		var height := _world(pelvis).origin.y + offset.y - base.y
+		if is_nan(_height_center): _height_center = height
+		_height_center = lerpf(_height_center,height,1.-exp(-dt/.12))
+		offset.y -= clampf(height - _height_center + .026,0.,.06) * steadiness
+	else:
+		_height_center = NAN
 	lift = offset.y
 	var parent := _world(rig.get_bone_parent(pelvis)).basis
 	rig.set_bone_pose_position(pelvis, rig.get_bone_pose_position(pelvis) + parent.inverse() * offset)
