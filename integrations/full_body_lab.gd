@@ -230,7 +230,7 @@ func _animate(delta: float) -> Skeleton3D:
 	feet.landing_transfer = controller.landing_transfer and (not goal.is_zero_approx() or travel.length_squared() > .01)
 	var supported: bool = w.is_on_floor() and controller.state not in ["Slide","SlideIn","Recover"]
 	feet.resolve(w.global_position,controller.player.pose,supported,controller.state=="Stop",
-			delta,controller.lean,controller.player.layers.size()>1)
+			delta,controller.lean,controller.player.layers.size()>1,w.focus_weight*smoothstep(0.,1.5,travel.length()))
 	if airborne and _descent > 0.:
 		feet.clear_descending_feet(w.global_position)
 	controller.search.plant_anchors = feet.plants()
