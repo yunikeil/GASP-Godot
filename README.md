@@ -1,6 +1,8 @@
-# GASP Godot
+# Godot Motion Matching
 
-Motion matching, traversal and third-person movement in **Godot 4.8**, compared with Epic Games’ [Game Animation Sample for Unreal Engine 5.7](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016).
+A third-person character controller written in GDScript for Godot 4.8. It adapts motion matching and parkour traversal from Epic Games’ [Game Animation Sample (GASP)](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) for Unreal Engine 5.7.
+
+[Download the demo for Windows or Linux](https://github.com/yunikeil/Godot-Motion-Matching-GASP/releases/latest) · [Build from source](#build-from-source) · [Controls](#controls)
 
 ![Sprint, running hurdle and 180° turn at normal speed in Unreal Engine and Godot](docs/media/demo.gif)
 
@@ -39,24 +41,31 @@ Both engines receive the same timed movement commands at 60 Hz. Each engine choo
 
 </details>
 
-## Features
+## Try the demo
+
+Download one executable for your platform. It includes the game data. On Linux, run `chmod +x GASP-Godot.x86_64` before the first launch.
+
+Step onto the blue **01** pad to your left. Hold **W + Shift** and press **Space** just before the orange barrier. Press **P** to see the predicted path and **F7** to watch the selected animation change as you turn.
 
 - Switch between Character Movement Component (CMC) and Mover on the same course.
 - Vault walls, climb platforms and catch ledges across seven routes.
-- Inspect individual clips in the animation viewer or try seated interactions in the NPC level.
+- Browse 1,374 clips in the animation viewer or try seated interactions in the NPC level.
 
 [![Seven-route obstacle course](docs/preview.jpg)](docs/gasp-port.md#obstacle-course)
 
 [Starting area](docs/start.jpg) · [Green slope](docs/slope.jpg)
 
-## Getting started
+## How motion matching works
+
+The [controller](mechanics/character/full_body/controller.gd) selects a group of clips for the current movement. [Pose search](mechanics/character/full_body/search.gd) scores candidates against the current pose and predicted path. The [animation player](mechanics/character/full_body/playback.gd) blends into the selected clip. During a vault or climb, [traversal](mechanics/character/full_body/traversal.gd) aligns the clip’s root motion with the ledge.
+
+## Build from source
 
 **Windows setup** requires Unreal Engine 5.7, Godot 4.8, Python 3.10+ with pip and 12 GiB free on the temporary drive.
 
 1. Download [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) in the Epic Games Launcher and create a local project for UE 5.7.
 2. Close the Godot project. Double-click [Install.cmd](Install.cmd) and select `GameAnimationSample.uproject`. The installer converts 1,374 animation clips and builds the models, levels and sounds. All 18 generated files stay local.
 3. Launch [Run.cmd](Run.cmd), or open [project.godot](project.godot) in Godot and press **F5**. On later runs, go straight to this step.
-4. Step onto the blue **01** pad to your left. Run towards the orange wall and press **Space** just before you reach it.
 
 See the [setup guide](docs/setup.md) for custom editor paths, log files and restoring an existing installation.
 
@@ -87,6 +96,6 @@ Movement, weapons and camera controls appear at the bottom left. Character selec
 
 [Course guide](docs/gasp-port.md#obstacle-course) · [Implementation](docs/gasp-port.md) · [Testing](docs/testing.md) · [Results and limitations](docs/verification.md)
 
-## Credits
+## License
 
-Based on Epic Games’ [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016). See [third-party notices](NOTICE.md) for the sample, comparison footage and PT Sans.
+The project's original source code is available under the [MIT License](LICENSE). See [third-party notices](NOTICE.md) for Epic Games content, media and fonts.
