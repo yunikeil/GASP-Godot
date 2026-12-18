@@ -1,6 +1,6 @@
 # Comparison with Game Animation Sample 5.7
 
-The reference captures came from a local installation of Epic Games’ sample. Godot checks ran at a fixed 60 Hz without capturing the mouse. The [log of 25 checks](checks.txt) contains the recorded results. To repeat the checks, run `pwsh -File dev/tools/verify.ps1` from the project root.
+This report describes the local port as of December 18, 2026. The reference captures came from a local installation of Epic Games’ sample. Godot checks ran at a fixed 60 Hz without capturing the mouse. The [log of 25 checks](checks.txt) contains the recorded results. To repeat the checks, run `pwsh -File dev/tools/verify.ps1` from the project root.
 
 [View the half-speed comparisons](comparison.md) for sprinting, jumping and turning. The full suite also includes [diagonal sprint transitions](../dev/tests/gasp_diagonal_sprint_check.gd) in both directions.
 

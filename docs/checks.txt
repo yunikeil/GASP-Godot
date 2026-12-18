@@ -25,7 +25,7 @@ gasp_traversal_check exit 0 errors 0
 gasp_visuals_check exit 0 errors 0
 
 --- full_body_check.log ---
-["Stand_Idle_Loop", "Walk_Start_F_Rfoot", "Transition_Walk_to_Sprint_Rfoot", "Transition_Run_to_Walk_Lfoot", "Transition_Run_to_Sprint_Lfoot", "Sprint_Turn_L_090_Lfoot", "Sprint_Turn_R_180_Lfoot", "Sprint_Stop_F_Lfoot", "Stand_Turn_135_L", "Transition_Stand_to_Crouch", "Transition_Crouch_to_Stand", "Jump_F_Start_Stand_Lfoot", "Jump_F_Land_Stand_Light_Lfoot", "Sprint_Start_F_Rfoot", "Jump_F_Start_Sprint_Rfoot", "Jump_F_Land_Sprint_Light_Lfoot", "Sprint_Loop_F", "Slide_FootOut_Into_Lfoot", "Slide_FootOut_Loop", "Slide_FootOut_Out_Moving_Crouch", "Crouch_Loop_F"]
+["Stand_Idle_Loop", "Walk_Start_F_Rfoot", "Transition_Walk_to_Sprint_Rfoot", "Transition_Run_to_Walk_Lfoot", "Transition_Run_to_Sprint_Lfoot", "Sprint_Turn_L_090_Lfoot", "Sprint_Turn_R_180_Lfoot", "Sprint_Stop_F_Lfoot", "Stand_Turn_135_L", "Transition_Stand_to_Crouch", "Transition_Crouch_to_Stand", "Jump_F_Start_Stand_Lfoot", "Jump_F_Land_Stand_Light_Rfoot", "Sprint_Start_F_Rfoot", "Jump_F_Start_Sprint_Lfoot", "Jump_F_Land_Sprint_Light_Rfoot", "Slide_FootOut_Into_Lfoot", "Slide_FootOut_Loop", "Slide_FootOut_Out_Moving_Crouch", "Crouch_Loop_F"]
 Full body 93334 samples, peak yaw step 0.15751147502624 passed true mouse unchanged true
 
 --- gasp_air_look_check.log ---
@@ -124,18 +124,19 @@ Turn and restart events: { &"walk": 16, &"scuff": 1, &"run": 8 }
 GASP Foley event counts: { &"walk": 6, &"run": 7, &"slideLong": 1, &"jump": 1, &"land": 1 } max levels (dB): { &"walk": -12.0, &"run": -16.0, &"slideLong": -13.0, &"jump": -17.5, &"land": -16.0 }
 
 --- gasp_jump_turn_check.log ---
-Stand, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00333466473967 | supported ticks 22 | backwards (m) 0.1331701229016
-Stand, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00333466473967 | supported ticks 22 | backwards (m) 0.1331701229016
-Stand, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00336921820417 | supported ticks 24 | backwards (m) 0.13287382821242
-Walk, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0153716634959 | supported ticks 14 | backwards (m) 0.01321712213879
-Walk, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0153716634959 | supported ticks 14 | backwards (m) 0.01321712213879
-Walk, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.03285844624043 | supported ticks 22 | backwards (m) 0.04886667318642
-Sprint, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01584482565522 | supported ticks 28 | backwards (m) 0.0040943092977
-Sprint, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01584482565522 | supported ticks 28 | backwards (m) 0.0040943092977
-Sprint, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0412424467504 | supported ticks 27 | backwards (m) 0.0
-Sprint, input at 88, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.09072875231504 | supported ticks 13 | backwards (m) 0.08779746194681
-Stand, input at 67, turn -90 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.02632008306682 | supported ticks 29 | backwards (m) 0.0
-Stand, input at 57, turn 90 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01314130052924 | supported ticks 28 | backwards (m) 0.00000000009714
+Running jump | contact 124 | left support 130 | right toe travel (m) 0.04662754820163
+Stand, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00033800609526 | supported ticks 27 | backwards (m) 0.1331701229016
+Stand, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00033800609526 | supported ticks 27 | backwards (m) 0.1331701229016
+Stand, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.04313902556896 | supported ticks 29 | backwards (m) 0.13287382821242
+Walk, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.09817810356617 | supported ticks 28 | backwards (m) 0.11884086231391
+Walk, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.09817810356617 | supported ticks 28 | backwards (m) 0.11884086231391
+Walk, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0020537476521 | supported ticks 30 | backwards (m) 0.04886667318642
+Sprint, input at 25, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00729046808556 | supported ticks 30 | backwards (m) 0.00646339046458
+Sprint, input at 58, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00729046808556 | supported ticks 30 | backwards (m) 0.00646339046458
+Sprint, input at 64, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.01608004979789 | supported ticks 28 | backwards (m) 0.0
+Sprint, input at 88, turn 180 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.0456018820405 | supported ticks 19 | backwards (m) 0.07935211633643
+Stand, input at 67, turn -90 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.04844892024994 | supported ticks 32 | backwards (m) 0.0
+Stand, input at 57, turn 90 | stationary land (m) 0.0 | toe path below 5 cm (m) 0.00491589913145 | supported ticks 32 | backwards (m) 0.00000000009714
 
 --- gasp_landscape_check.log ---
 Landscape vertices 62001, contacts 271, max error (m) 0.00000274181366, summit (59.5, 6.078, 0.25), player (59.5, 6.068016, 0.25)
